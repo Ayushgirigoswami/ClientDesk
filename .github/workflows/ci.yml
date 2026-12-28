@@ -1,0 +1,51 @@
+name: ClientDesk CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pytest suite
+        env:
+          DATABASE_URL: "sqlite://"
+          GROQ_API_KEY: ""
+          AUTO_SEED_DEMO_DATA: "false"
+        run: pytest
+
+      - name: Verify frontend JavaScript syntax
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JS files
+        run: |
+          node --check app/static/js/api.js
+          node --check app/static/js/charts.js
+          node --check app/static/js/app.js
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t clientdesk:ci .

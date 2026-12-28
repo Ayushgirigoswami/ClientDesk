@@ -1,0 +1,5 @@
+# Optional neural embeddings support for semantic similarity.
+# ClientDesk automatically uses sentence-transformers if installed;
+# otherwise it uses the built-in TF-IDF + bigram cosine similarity engine.
+sentence-transformers>=3.0.0
+numpy>=1.26.0

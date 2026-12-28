@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: clientdesk-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clientdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-clientdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clientdesk_dev_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-clientdesk} -d ${POSTGRES_DB:-clientdesk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    build: .
+    container_name: clientdesk-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-ClientDesk}
+      APP_ENV: ${APP_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:-replace-me-with-strong-secret-key-in-prod}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-720}
+      ENABLE_DOCS: ${ENABLE_DOCS:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-clientdesk}:${POSTGRES_PASSWORD:-clientdesk_dev_password}@db:5432/${POSTGRES_DB:-clientdesk}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      GROQ_TIMEOUT_SECONDS: ${GROQ_TIMEOUT_SECONDS:-15}
+      SIMILARITY_DUPLICATE_THRESHOLD: ${SIMILARITY_DUPLICATE_THRESHOLD:-0.72}
+      SIMILARITY_RELATED_THRESHOLD: ${SIMILARITY_RELATED_THRESHOLD:-0.40}
+      OUTAGE_MIN_TICKETS: ${OUTAGE_MIN_TICKETS:-2}
+      OUTAGE_WINDOW_HOURS: ${OUTAGE_WINDOW_HOURS:-24}
+      AUTO_SEED_DEMO_DATA: ${AUTO_SEED_DEMO_DATA:-true}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pgdata:

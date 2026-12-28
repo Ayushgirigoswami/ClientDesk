@@ -1,0 +1,37 @@
+# Environment & Secrets (NEVER commit!)
+.env
+.env.local
+.env.production
+.env.*.local
+*.pem
+*.key
+
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Logs & Backups
+*.log
+*.sql
+backups/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
