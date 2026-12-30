@@ -82,7 +82,9 @@ docker compose up --build
 
 PostgreSQL 16 runs on port `5432` (internal Docker network) with persistent volume storage, and the FastAPI app serves both the REST API and web UI on port `8000`.
 
-For full live deployment instructions on **Hostinger VPS** (GitHub → Docker Compose → Nginx → free HTTPS SSL), see **[HOSTINGER_DEPLOY.md](HOSTINGER_DEPLOY.md)**.
+For live deployment on **Render** (free/paid Web Service + **Neon PostgreSQL** + Groq AI), see **[RENDER_DEPLOY.md](RENDER_DEPLOY.md)** (includes one-click `render.yaml` Blueprint).
+
+For live deployment on **Hostinger VPS** (GitHub → Docker Compose → Nginx → free HTTPS SSL), see **[HOSTINGER_DEPLOY.md](HOSTINGER_DEPLOY.md)**.
 
 ---
 

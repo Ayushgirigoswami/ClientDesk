@@ -30,8 +30,8 @@ class Settings:
             o.strip() for o in raw_origins.split(",") if o.strip()
         ] or ["*"]
 
-        # Database: PostgreSQL in production/Docker, SQLite fallback for local quickstart
-        raw_db_url = os.getenv("DATABASE_URL", "").strip()
+        # Database: PostgreSQL (Neon / Docker / Render) or SQLite fallback for local quickstart
+        raw_db_url = os.getenv("DATABASE_URL", "").strip().strip('"').strip("'")
         if raw_db_url.startswith("postgres://"):
             raw_db_url = "postgresql+psycopg2://" + raw_db_url[len("postgres://"):]
         elif raw_db_url.startswith("postgresql://"):
@@ -67,6 +67,10 @@ class Settings:
     @property
     def is_postgres(self) -> bool:
         return self.database_url.startswith("postgresql") or self.database_url.startswith("postgres")
+
+    @property
+    def is_neon(self) -> bool:
+        return self.is_postgres and "neon.tech" in self.database_url.lower()
 
     @property
     def is_production(self) -> bool:

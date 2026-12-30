@@ -14,20 +14,33 @@ class Base(DeclarativeBase):
 
 settings = get_settings()
 
-connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
-engine = create_engine(
-    settings.database_url,
-    connect_args=connect_args,
-    pool_pre_ping=not settings.is_sqlite,
-    future=True,
-)
-
 if settings.is_sqlite:
+    engine = create_engine(
+        settings.database_url,
+        connect_args={"check_same_thread": False},
+        future=True,
+    )
+
     @event.listens_for(engine, "connect")
     def _set_sqlite_pragma(dbapi_connection, _connection_record) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+else:
+    # Tuned for managed / serverless PostgreSQL (Neon, Render Postgres):
+    # - pool_pre_ping recovers cleanly after Neon auto-suspend or idle disconnects
+    # - pool_recycle=300 rotates pooled connections every 5 minutes
+    # - conservative pool size fits Render free tier & Neon pooler limits
+    engine = create_engine(
+        settings.database_url,
+        connect_args={"connect_timeout": 10},
+        pool_pre_ping=True,
+        pool_recycle=300,
+        pool_size=5,
+        max_overflow=10,
+        pool_timeout=30,
+        future=True,
+    )
 
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)

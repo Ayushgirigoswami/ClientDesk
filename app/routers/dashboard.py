@@ -24,10 +24,16 @@ def get_metrics(
 ) -> dict:
     settings = get_settings()
     metrics = build_dashboard_metrics(db)
+    if settings.is_neon:
+        db_label = "Neon PostgreSQL"
+    elif settings.is_postgres:
+        db_label = "PostgreSQL"
+    else:
+        db_label = "SQLite (Local Mode)"
     metrics["system"] = {
         "ai_provider": "Groq API" if settings.groq_configured else "Rule-Based Fallback",
         "groq_model": settings.groq_model if settings.groq_configured else None,
-        "database_type": "PostgreSQL" if settings.is_postgres else "SQLite (Local Mode)",
+        "database_type": db_label,
     }
     return metrics
 
